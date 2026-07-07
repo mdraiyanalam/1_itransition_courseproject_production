@@ -1,0 +1,134 @@
+﻿@page "/positions"
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using talentacquisition_jobplacement.Models
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+@inject IPositionService PositionService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager NavigationManager
+
+<PageTitle>Positions</PageTitle>
+
+<h3>Positions</h3>
+
+@if (isLoading)
+{
+    <p><em>Loading positions...</em></p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p class="text-danger">Error: @errorMessage</p>
+}
+else
+{
+    <div class="mb-3">
+        <a href="/positions/create" class="btn btn-primary">
+            <span class="oi oi-plus"></span> New Position
+        </a>
+
+        @if (selectedPosition != null)
+        {
+            <button class="btn btn-warning mx-2" @onclick="EditSelected">
+                <span class="oi oi-pencil"></span> Edit Selected
+            </button>
+            
+            <button class="btn btn-danger" @onclick="DeleteSelected">
+                <span class="oi oi-trash"></span> Delete Selected
+            </button>
+        }
+    </div>
+
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Attributes Count</th>
+                <th>Created By</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pos in positions)
+            {
+                <tr class="@(selectedPosition?.Id == pos.Id ? "table-active" : "")"
+                    @onclick="() => SelectPosition(pos)"
+                    style="cursor: pointer;">
+                    <td>@pos.Title</td>
+                    <td>@pos.Description</td>
+                    <td>@(pos.Attributes?.Count ?? 0)</td>
+                    <td>@pos.CreatedByUserId</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!positions.Any())
+    {
+        <p class="text-muted">No positions found.</p>
+    }
+}
+
+@code {
+    private List<Position> positions = new();
+    private bool isLoading = true;
+    private string errorMessage = "";
+    private Position? selectedPosition;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPositions();
+    }
+
+    private async Task LoadPositions()
+    {
+        isLoading = true;
+        errorMessage = "";
+        try
+        {
+            positions = await PositionService.GetPositionsAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+            selectedPosition = null;
+        }
+    }
+
+    private void SelectPosition(Position pos)
+    {
+        selectedPosition = pos;
+    }
+
+    private void EditSelected()
+    {
+        if (selectedPosition == null) return;
+        NavigationManager.NavigateTo($"/positions/edit/{selectedPosition.Id}");
+    }
+
+    private async Task DeleteSelected()
+    {
+        if (selectedPosition == null) return;
+
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm",
+            $"Delete position '{selectedPosition.Title}'?");
+
+        if (!confirmed) return;
+
+        try
+        {
+            await PositionService.DeletePositionAsync(selectedPosition.Id);
+            await LoadPositions();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Failed to delete: " + ex.Message;
+        }
+    }
+}

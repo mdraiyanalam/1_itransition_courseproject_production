@@ -1,0 +1,103 @@
+﻿@page "/attributes"
+@attribute [Authorize(Roles = "Recruiter")]
+
+@using Microsoft.AspNetCore.Authorization
+@using talentacquisition_jobplacement.Data
+@using talentacquisition_jobplacement.Models
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.Forms
+
+@inject ApplicationDbContext Db
+
+<PageTitle>Attribute Library</PageTitle>
+
+<h3>Reusable Attributes Library</h3>
+
+<div class="mb-3">
+    <button class="btn btn-primary" @onclick="ShowAddModal">Add New Attribute</button>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var attr in attributes)
+        {
+            <tr>
+                <td>@attr.Name</td>
+                <td>@attr.Type</td>
+                <td>@attr.IsRequired</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" @onclick="() => Edit(attr)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => Delete(attr)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (showModal)
+{
+    <div class="modal show d-block" style="background: rgba(0,0,0,0.5); z-index: 1050;">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5>@(isEdit ? "Edit" : "Add") Attribute</h5>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="currentAttribute" OnValidSubmit="SaveAttribute">
+                        <InputText @bind-Value="currentAttribute!.Name" class="form-control mb-2" />
+                        <InputSelect @bind-Value="currentAttribute!.Type" class="form-control mb-2">
+                            <option value="Text">Text</option>
+                            <option value="Number">Number</option>
+                            <option value="Dropdown">Dropdown</option>
+                            <option value="Date">Date</option>
+                        </InputSelect>
+                        <InputCheckbox @bind-Value="currentAttribute!.IsRequired" /> Required
+                    </EditForm>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="HideModal">Cancel</button>
+                    <button class="btn btn-primary" @onclick="SaveAttribute">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<AttributeDefinition> attributes = new();
+    private AttributeDefinition? currentAttribute = new();
+    private bool showModal = false;
+    private bool isEdit = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        attributes = await Db.AttributeDefinitions.ToListAsync();
+    }
+
+    private void ShowAddModal() { currentAttribute = new(); isEdit = false; showModal = true; }
+    private void Edit(AttributeDefinition attr) { currentAttribute = attr; isEdit = true; showModal = true; }
+    private void HideModal() => showModal = false;
+
+    private async Task SaveAttribute()
+    {
+        if (!isEdit) Db.AttributeDefinitions.Add(currentAttribute!);
+        await Db.SaveChangesAsync();
+        attributes = await Db.AttributeDefinitions.ToListAsync();
+        HideModal();
+    }
+
+    private async Task Delete(AttributeDefinition attr)
+    {
+        Db.AttributeDefinitions.Remove(attr);
+        await Db.SaveChangesAsync();
+        attributes.Remove(attr);
+    }
+}

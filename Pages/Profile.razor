@@ -1,0 +1,47 @@
+﻿@page "/profile"
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Identity
+@using talentacquisition_jobplacement.Models
+@using System.Security.Claims
+
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>My Profile</PageTitle>
+
+<h3>My Profile</h3>
+
+@if (currentUser == null)
+{
+    <p>Loading profile...</p>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h5>Welcome, @currentUser.FullName!</h5>
+            <p>Email: @currentUser.Email</p>
+            <!-- Add more sections later -->
+        </div>
+    </div>
+}
+
+@code {
+    private ApplicationUser? currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            currentUser = await UserManager.GetUserAsync(user);
+        }
+    }
+}

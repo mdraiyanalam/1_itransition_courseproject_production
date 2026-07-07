@@ -1,0 +1,8 @@
+C:\Users\mdraiyanalam\Desktop\Organize\iTransition\Course Project\talentacquisition_jobplacement\obj\Debug\net8.0\talentacquisition_jobplacement.csproj.AssemblyReference.cache
+C:\Users\mdraiyanalam\Desktop\Organize\iTransition\Course Project\talentacquisition_jobplacement\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\mdraiyanalam\Desktop\Organize\iTransition\Course Project\talentacquisition_jobplacement\obj\Debug\net8.0\talentacquisition_jobplacement.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\mdraiyanalam\Desktop\Organize\iTransition\Course Project\talentacquisition_jobplacement\obj\Debug\net8.0\talentacquisition_jobplacement.AssemblyInfoInputs.cache
+C:\Users\mdraiyanalam\Desktop\Organize\iTransition\Course Project\talentacquisition_jobplacement\obj\Debug\net8.0\talentacquisition_jobplacement.AssemblyInfo.cs
+C:\Users\mdraiyanalam\Desktop\Organize\iTransition\Course Project\talentacquisition_jobplacement\obj\Debug\net8.0\talentacquisition_jobplacement.csproj.CoreCompileInputs.cache
+C:\Users\mdraiyanalam\Desktop\Organize\iTransition\Course Project\talentacquisition_jobplacement\obj\Debug\net8.0\talentacquisition_jobplacement.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\mdraiyanalam\Desktop\Organize\iTransition\Course Project\talentacquisition_jobplacement\obj\Debug\net8.0\talentacquisition_jobplacement.MvcApplicationPartsAssemblyInfo.cache

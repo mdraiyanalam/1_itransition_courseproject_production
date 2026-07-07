@@ -1,0 +1,52 @@
+﻿@page "/positions/create"
+@attribute [Authorize(Roles = "Recruiter,Administrator")]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Web
+@using talentacquisition_jobplacement.Models
+@using Microsoft.AspNetCore.Components
+
+@inject IPositionService PositionService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create New Position</PageTitle>
+
+<h3>Create New Position</h3>
+
+<EditForm Model="position" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Title</label>
+        <InputText class="form-control" @bind-Value="position.Title" />
+        <ValidationMessage For="() => position.Title" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <InputTextArea class="form-control" @bind-Value="position.Description" rows="4" />
+    </div>
+
+    <button type="submit" class="btn btn-success">Create Position</button>
+    <a href="/positions" class="btn btn-secondary mx-2">Cancel</a>
+</EditForm>
+
+@code {
+    private Position position = new();
+
+    private async Task HandleSubmit()
+    {
+        try
+        {
+            await PositionService.CreatePositionAsync(position);  // We'll add this method
+            NavigationManager.NavigateTo("/positions");
+        }
+        catch (Exception ex)
+        {
+            // TODO: Show error message
+            Console.WriteLine(ex.Message);
+        }
+    }
+}

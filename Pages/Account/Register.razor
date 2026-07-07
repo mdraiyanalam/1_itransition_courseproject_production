@@ -1,0 +1,94 @@
+﻿@page "/Account/Register"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components
+@using talentacquisition_jobplacement.Models
+
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager NavigationManager
+
+<PageTitle>Register</PageTitle>
+
+<h3>Register (Debug Mode)</h3>
+
+<EditForm EditContext="editContext" OnValidSubmit="HandleRegister">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label>Full Name</label>
+        <InputText class="form-control" @bind-Value="registerModel.FullName" />
+    </div>
+
+    <div class="mb-3">
+        <label>Email</label>
+        <InputText class="form-control" @bind-Value="registerModel.Email" />
+    </div>
+
+    <div class="mb-3">
+        <label>Password</label>
+        <InputText type="password" class="form-control" @bind-Value="registerModel.Password" />
+    </div>
+
+    <button type="submit" class="btn btn-success">Register</button>
+    <a href="/Account/Login" class="btn btn-link">Login</a>
+</EditForm>
+
+<p class="text-danger">@errorMessage</p>
+
+@code {
+    private RegisterInputModel registerModel = new();
+    private EditContext editContext;
+    private string errorMessage = "";
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(registerModel);
+    }
+
+    private async Task HandleRegister()
+    {
+        errorMessage = "";
+
+        if (string.IsNullOrWhiteSpace(registerModel.Password))
+        {
+            errorMessage = "Password is empty.";
+            editContext.NotifyValidationStateChanged();
+            return;
+        }
+
+        try
+        {
+            var user = new ApplicationUser
+            {
+                UserName = registerModel.Email,
+                Email = registerModel.Email,
+                FullName = registerModel.FullName
+            };
+
+            var result = await UserManager.CreateAsync(user, registerModel.Password);
+
+            if (result.Succeeded)
+            {
+                await UserManager.AddToRoleAsync(user, "Candidate");
+                NavigationManager.NavigateTo("/Account/Login");
+            }
+            else
+            {
+                errorMessage = "Failed: " + string.Join("<br>", result.Errors.Select(e => e.Description));
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error: " + ex.Message;
+        }
+    }
+
+    public class RegisterInputModel
+    {
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+}

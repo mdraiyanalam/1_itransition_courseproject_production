@@ -1,0 +1,66 @@
+﻿@page "/positions/edit/{Id:int}"
+@attribute [Authorize(Roles = "Recruiter,Administrator")]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using talentacquisition_jobplacement.Models
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+@inject IPositionService PositionService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit Position</PageTitle>
+
+<h3>Edit Position</h3>
+
+@if (position == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="position" OnValidSubmit="HandleSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <InputText class="form-control" @bind-Value="position.Title" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <InputTextArea class="form-control" @bind-Value="position.Description" rows="4" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="/positions" class="btn btn-secondary mx-2">Cancel</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Position? position;
+
+    protected override async Task OnInitializedAsync()
+    {
+        position = await PositionService.GetPositionByIdAsync(Id); // We'll add this
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (position == null) return;
+
+        try
+        {
+            await PositionService.UpdatePositionAsync(position);
+            NavigationManager.NavigateTo("/positions");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+    }
+}
