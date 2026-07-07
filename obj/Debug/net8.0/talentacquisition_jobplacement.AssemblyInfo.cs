@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("talentacquisition_jobplacement")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a998d7db7febff1f765f2cd2d92d3c501c1f21b2")]
 [assembly: System.Reflection.AssemblyProductAttribute("talentacquisition_jobplacement")]
 [assembly: System.Reflection.AssemblyTitleAttribute("talentacquisition_jobplacement")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

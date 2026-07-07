@@ -1,8 +1,7 @@
 ﻿@page "/Account/Register"
-@rendermode InteractiveServer
 
+@using Microsoft.AspNetCore.Components.Web
 @using Microsoft.AspNetCore.Identity
-@using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components
 @using talentacquisition_jobplacement.Models
 
@@ -11,50 +10,41 @@
 
 <PageTitle>Register</PageTitle>
 
-<h3>Register (Debug Mode)</h3>
+<h3>Register</h3>
 
-<EditForm EditContext="editContext" OnValidSubmit="HandleRegister">
-    <DataAnnotationsValidator />
+<div class="mb-3">
+    <label class="form-label">Full Name</label>
+    <input class="form-control" @bind="fullName" />
+</div>
 
-    <div class="mb-3">
-        <label>Full Name</label>
-        <InputText class="form-control" @bind-Value="registerModel.FullName" />
-    </div>
+<div class="mb-3">
+    <label class="form-label">Email</label>
+    <input class="form-control" @bind="email" />
+</div>
 
-    <div class="mb-3">
-        <label>Email</label>
-        <InputText class="form-control" @bind-Value="registerModel.Email" />
-    </div>
+<div class="mb-3">
+    <label class="form-label">Password</label>
+    <input type="password" class="form-control" @bind="password" />
+</div>
 
-    <div class="mb-3">
-        <label>Password</label>
-        <InputText type="password" class="form-control" @bind-Value="registerModel.Password" />
-    </div>
-
-    <button type="submit" class="btn btn-success">Register</button>
-    <a href="/Account/Login" class="btn btn-link">Login</a>
-</EditForm>
+<button class="btn btn-success" @onclick="HandleRegister">Register</button>
+<a href="/Account/Login" class="btn btn-link">Login</a>
 
 <p class="text-danger">@errorMessage</p>
 
 @code {
-    private RegisterInputModel registerModel = new();
-    private EditContext editContext;
+    private string fullName = "";
+    private string email = "";
+    private string password = "";
     private string errorMessage = "";
-
-    protected override void OnInitialized()
-    {
-        editContext = new EditContext(registerModel);
-    }
 
     private async Task HandleRegister()
     {
         errorMessage = "";
 
-        if (string.IsNullOrWhiteSpace(registerModel.Password))
+        if (string.IsNullOrWhiteSpace(password))
         {
-            errorMessage = "Password is empty.";
-            editContext.NotifyValidationStateChanged();
+            errorMessage = "Password cannot be empty.";
             return;
         }
 
@@ -62,12 +52,12 @@
         {
             var user = new ApplicationUser
             {
-                UserName = registerModel.Email,
-                Email = registerModel.Email,
-                FullName = registerModel.FullName
+                UserName = email,
+                Email = email,
+                FullName = fullName
             };
 
-            var result = await UserManager.CreateAsync(user, registerModel.Password);
+            var result = await UserManager.CreateAsync(user, password);
 
             if (result.Succeeded)
             {
@@ -76,19 +66,12 @@
             }
             else
             {
-                errorMessage = "Failed: " + string.Join("<br>", result.Errors.Select(e => e.Description));
+                errorMessage = "Registration failed: " + string.Join("<br>", result.Errors.Select(e => e.Description));
             }
         }
         catch (Exception ex)
         {
             errorMessage = "Error: " + ex.Message;
         }
-    }
-
-    public class RegisterInputModel
-    {
-        public string FullName { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
     }
 }
